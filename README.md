@@ -100,3 +100,6 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 ---
 **Engineered with precision by Raju**  
 *AI/ML Engineer | Building the future of personalized intelligence.*
+
+## Echo Home
+Smart home automation project
