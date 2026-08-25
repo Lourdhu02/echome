@@ -76,11 +76,34 @@ docker-compose up --build
 
 ---
 
+## Implementation Status
+
+An honest snapshot of what is implemented versus planned (as of 2026-08-25).
+Components marked **Stub** are scaffolds for upcoming work, not finished systems.
+
+| Component | File(s) | Status | Notes |
+|---|---|---|---|
+| CAT/IRT personality engine | `src/cat_engine.py`, `src/models.py` | **Implemented** | Fisher-information item selection, MAP theta estimation, GRM response model; unit-tested |
+| Assessment API & frontend | `src/assessment_app.py` | **Implemented** | FastAPI service serving the adaptive assessment flow |
+| Voice engine | `src/voice_engine.py` | **Partial** | Thin wrapper around pretrained Whisper (ASR) and XTTSv2/Resemblyzer (cloning); degrades gracefully when libraries are absent |
+| Orchestrator | `src/orchestrator.py` | **Stub** | Intent classification is keyword matching; agent execution is simulated rather than dispatched |
+| Specialist agents | `src/agents/specialist_agents.py` | **Stub** | TechAgent returns a static template; BashAgent executes a sandboxed, allowlisted command set only |
+| Memory system (CoALA 3-tier) | `src/memory_manager.py` | **Stub** | In-process lists; retrieval returns the last 5 episodes; Qdrant is listed in `requirements.txt` but not yet wired up |
+| Evaluation harness | — | **Not started** | No code in the repository currently computes latency, recall, or style-match metrics |
+
+---
+
 ## Performance Targets
-*   **Inference Latency:** < 500ms (Text) / < 1.5s (Voice)
-*   **Personality Match:** 85%+ similarity to user writing style.
-*   **Memory Recall:** 90%+ accuracy on episodic events.
-*   **Privacy:** 100% Local. Zero telemetry. Zero Cloud dependencies.
+
+> **These are design targets, not measured results.** The evaluation harness
+> listed above does not exist yet, so none of the numbers below have been
+> measured by any code in this repository. They will be replaced with measured
+> results once the benchmark suite lands.
+
+*   **Inference Latency (target):** < 500ms (Text) / < 1.5s (Voice)
+*   **Personality Match (target):** ≥ 85% similarity to user writing style.
+*   **Memory Recall (target):** ≥ 90% accuracy on episodic events.
+*   **Privacy:** 100% Local. Zero telemetry. Zero Cloud dependencies *(architectural property of the current codebase)*.
 
 ---
 
