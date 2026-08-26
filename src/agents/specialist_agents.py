@@ -199,21 +199,74 @@ class BashAgent(SpecialistAgent):
 
 
 class TechAgent(SpecialistAgent):
-    """Answers engineering and architecture questions."""
+    """Answers engineering and architecture questions via a local LLM.
+
+    The agent composes its prompt from the user's question plus memories
+    retrieved by the orchestrator (episodic hits, semantic facts, procedural
+    patterns). When no LLM client is supplied -- or the LLM is unreachable --
+    it degrades to a static acknowledgement so callers never crash.
+    """
+
+    _SYSTEM_PROMPT = (
+        "You are TechAgent, the engineering specialist of the ECHOME system. "
+        "Answer architecture and technology questions concisely and concretely. "
+        "Use the provided long-term memories about the user when relevant."
+    )
 
     def __init__(self):
         super().__init__("TechAgent")
 
-    def analyze_architecture(self, context: str) -> str:
-        """Analyzes technical architecture based on provided context.
+    @staticmethod
+    def _format_memories(memories: Optional[Dict[str, Any]]) -> str:
+        """Renders retrieved memory context as prompt lines."""
+        if not memories:
+            return ""
+        lines: List[str] = []
+        for episode in memories.get("episodic", []):
+            lines.append(
+                f"- earlier exchange: user said {episode.get('input', '')!r}, "
+                f"assistant replied {episode.get('output', '')!r}"
+            )
+        for value in (memories.get("semantic") or {}).values():
+            lines.append(f"- known fact: {value}")
+        for entry in memories.get("procedural", []):
+            pattern = entry.get("pattern")
+            rendered = (
+                " -> ".join(pattern) if isinstance(pattern, list) else str(pattern)
+            )
+            lines.append(f"- recurring behaviour pattern: {rendered}")
+        return "\n".join(lines)
 
-        Note:
-            Stub implementation -- returns a static template. Wiring this to
-            a local LLM with retrieved memory context is planned work
-            (orchestrator milestone), not yet implemented.
+    def analyze_architecture(
+        self,
+        context: str,
+        llm: Optional[Any] = None,
+        memories: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Answers a technical question using the LLM plus memory context.
+
+        Args:
+            context: The user's question / technical request.
+            llm: Optional local LLM client exposing ``generate``.
+            memories: Optional retrieval payload from ``MemoryManager``.
+
+        Returns:
+            The LLM answer, or a static fallback string when no LLM is
+            available or the call fails.
         """
-        # This would typically interface with an LLM
-        return f"Analyzing technical context for: {context}"
+        memory_block = self._format_memories(memories)
+        if llm is None:
+            logger.info("TechAgent has no LLM; returning fallback response.")
+            return f"Analyzing technical context for: {context}"
+
+        prompt = f"Question: {context}"
+        if memory_block:
+            prompt += f"\n\nLong-term memories:\n{memory_block}"
+        try:
+            return llm.generate(prompt, system=self._SYSTEM_PROMPT, temperature=0.3)
+        except Exception as exc:  # noqa: BLE001 - LLM is optional
+            logger.warning("TechAgent LLM call failed (%s); using fallback.", exc)
+            return f"Analyzing technical context for: {context}"
 
 
 # Registry of agents
