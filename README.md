@@ -78,7 +78,7 @@ docker-compose up --build
 
 ## Implementation Status
 
-An honest snapshot of what is implemented versus planned (as of 2026-08-25).
+An honest snapshot of what is implemented versus planned (as of 2026-08-26).
 Components marked **Stub** are scaffolds for upcoming work, not finished systems.
 
 | Component | File(s) | Status | Notes |
@@ -86,9 +86,10 @@ Components marked **Stub** are scaffolds for upcoming work, not finished systems
 | CAT/IRT personality engine | `src/cat_engine.py`, `src/models.py` | **Implemented** | Fisher-information item selection, MAP theta estimation, GRM response model; unit-tested |
 | Assessment API & frontend | `src/assessment_app.py` | **Implemented** | FastAPI service serving the adaptive assessment flow |
 | Voice engine | `src/voice_engine.py` | **Partial** | Thin wrapper around pretrained Whisper (ASR) and XTTSv2/Resemblyzer (cloning); degrades gracefully when libraries are absent |
+| Memory system (CoALA 3-tier) | `src/memory_manager.py` | **Implemented** | Episodic vectors in local Qdrant (in-memory/path/server modes); MiniLM embeddings with deterministic hashing fallback; cosine retrieval re-ranked by exponential recency decay; LLM consolidation of episode clusters into semantic facts (extractive fallback); frequency-based procedural pattern mining; unit-tested |
+| Local LLM access | `src/llm.py` | **Implemented** | Stdlib Ollama client; LLM is an optional accelerator — every caller has a deterministic fallback |
 | Orchestrator | `src/orchestrator.py` | **Stub** | Intent classification is keyword matching; agent execution is simulated rather than dispatched |
 | Specialist agents | `src/agents/specialist_agents.py` | **Stub** | TechAgent returns a static template; BashAgent executes a sandboxed, allowlisted command set only |
-| Memory system (CoALA 3-tier) | `src/memory_manager.py` | **Stub** | In-process lists; retrieval returns the last 5 episodes; Qdrant is listed in `requirements.txt` but not yet wired up |
 | Evaluation harness | — | **Not started** | No code in the repository currently computes latency, recall, or style-match metrics |
 
 ---

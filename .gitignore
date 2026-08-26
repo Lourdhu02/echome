@@ -3,6 +3,10 @@
 node_modules/
 dist/
 
+# Generated artifacts
+data/
+results/
+
 # Python
 __pycache__/
 *.pyc
