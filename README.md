@@ -90,20 +90,21 @@ Components marked **Stub** are scaffolds for upcoming work, not finished systems
 | Local LLM access | `src/llm.py` | **Implemented** | Stdlib Ollama client; LLM is an optional accelerator — every caller has a deterministic fallback |
 | Orchestrator | `src/orchestrator.py` | **Implemented** | LangGraph routing with LLM intent classification (local Ollama) and deterministic keyword fallback; retrieves memory context before dispatch and stores each turn as a new episode; unit-tested |
 | Specialist agents | `src/agents/specialist_agents.py` | **Implemented** | TechAgent answers via local LLM using retrieved memories (static fallback when no LLM); BashAgent executes a sandboxed, allowlisted command set only |
-| Evaluation harness | — | **Not started** | No code in the repository currently computes latency, recall, or style-match metrics |
+| Evaluation harness | `tests/eval/` | **Implemented** | 12 scripted multi-session scenarios (recall horizon 2–52 turns); three-way ablation (full vs episodic-only vs no-memory); recall@k, context-hit rate, and latency-vs-store-size; generates a markdown results report via `python -m tests.eval.run_eval` |
 
 ---
 
 ## Performance Targets
 
 > **These are design targets, not measured results.** The evaluation harness
-> listed above does not exist yet, so none of the numbers below have been
-> measured by any code in this repository. They will be replaced with measured
-> results once the benchmark suite lands.
+> (`tests/eval/`) now computes memory recall, context-hit rate, and retrieval
+> latency — run `python -m tests.eval.run_eval` to produce
+> `results/eval_report.md`. Personality-match and end-to-end latency targets
+> below are still unmeasured: no code in the repository evaluates them yet.
 
-*   **Inference Latency (target):** < 500ms (Text) / < 1.5s (Voice)
-*   **Personality Match (target):** ≥ 85% similarity to user writing style.
-*   **Memory Recall (target):** ≥ 90% accuracy on episodic events.
+*   **Inference Latency (target):** < 500ms (Text) / < 1.5s (Voice) — *not yet measured*
+*   **Personality Match (target):** ≥ 85% similarity to user writing style — *not yet measured*
+*   **Memory Recall (measurable):** episodic recall@k is computed by the benchmark harness; run it for current numbers on the scripted scenario suite.
 *   **Privacy:** 100% Local. Zero telemetry. Zero Cloud dependencies *(architectural property of the current codebase)*.
 
 ---
@@ -112,9 +113,11 @@ Components marked **Stub** are scaffolds for upcoming work, not finished systems
 *   `src/assessment_app.py` - Core API & Mind Engine
 *   `src/orchestrator.py` - LangGraph Agent Routing
 *   `src/voice_engine.py` - XTTSv2 Voice Clone Pipeline
-*   `src/memory_manager.py` - CoALA Memory System
+*   `src/memory_manager.py` - CoALA Memory System (Qdrant-backed)
 *   `src/cat_engine.py` - IRT & MAP Optimization Logic
+*   `src/llm.py` - Local Ollama Client (optional accelerator)
 *   `src/agents/` - Specialist Autonomous Agents
+*   `tests/eval/` - Memory Benchmark & Ablation Harness
 
 ---
 
